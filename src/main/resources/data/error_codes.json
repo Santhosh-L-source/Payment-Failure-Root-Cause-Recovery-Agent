@@ -1,0 +1,77 @@
+{
+  "error_codes": [
+    {
+      "code": "PAYMENT_DECLINED",
+      "description": "Issuer declined the transaction",
+      "typical_bucket": "BANK_DECLINE",
+      "signals": ["No user-input error", "Low retry count", "No OTP attempts"]
+    },
+    {
+      "code": "ISSUER_UNAVAILABLE",
+      "description": "Issuing bank is unreachable",
+      "typical_bucket": "BANK_DECLINE",
+      "signals": ["Bank-side issue", "No user error markers"]
+    },
+    {
+      "code": "OTP_INCORRECT",
+      "description": "Customer entered wrong OTP",
+      "typical_bucket": "USER_ERROR",
+      "signals": ["otp_attempts > 1", "Short session duration"]
+    },
+    {
+      "code": "CVV_MISMATCH",
+      "description": "Card CVV does not match",
+      "typical_bucket": "USER_ERROR",
+      "signals": ["Card payment", "Input validation failure"]
+    },
+    {
+      "code": "SESSION_EXPIRED",
+      "description": "Payment session timed out due to user inactivity",
+      "typical_bucket": "USER_ERROR",
+      "signals": ["Long idle time", "May overlap with network issues"]
+    },
+    {
+      "code": "BAD_REQUEST_ERROR",
+      "description": "Malformed payment request from client",
+      "typical_bucket": "USER_ERROR",
+      "signals": ["Client-side issue", "May indicate app bug"]
+    },
+    {
+      "code": "GATEWAY_ERROR",
+      "description": "Payment gateway returned an error",
+      "typical_bucket": "TECHNICAL_FAILURE",
+      "signals": ["Infrastructure issue", "No user error markers"]
+    },
+    {
+      "code": "SERVER_ERROR",
+      "description": "Internal server error during processing",
+      "typical_bucket": "TECHNICAL_FAILURE",
+      "signals": ["Backend failure", "Transient issue"]
+    },
+    {
+      "code": "NETWORK_TIMEOUT",
+      "description": "Network connection timed out",
+      "typical_bucket": "TECHNICAL_FAILURE",
+      "signals": ["network_signal is poor/dropped", "Connectivity issue"]
+    },
+    {
+      "code": "INSUFFICIENT_FUNDS_ERROR",
+      "description": "Account balance too low for transaction",
+      "typical_bucket": "INSUFFICIENT_FUNDS",
+      "signals": ["Explicit balance decline", "High transaction amount relative to typical"]
+    },
+    {
+      "code": "HIGH_RISK_SCORE",
+      "description": "Transaction flagged by fraud detection system",
+      "typical_bucket": "FRAUD_RISK",
+      "signals": ["risk_score > 0.7", "Velocity flags", "Multiple payment methods"]
+    }
+  ],
+  "ambiguity_notes": [
+    "SESSION_EXPIRED can indicate USER_ERROR (idle) or TECHNICAL_FAILURE (if network_signal is dropped)",
+    "GATEWAY_ERROR with good network_signal may indicate server-side issue rather than connectivity",
+    "PAYMENT_DECLINED with high amount could overlap with INSUFFICIENT_FUNDS (issuer won't always distinguish)",
+    "CVV_MISMATCH with high risk_score creates tension between USER_ERROR and FRAUD_RISK classification",
+    "BAD_REQUEST_ERROR could be app bug (TECHNICAL) or user input issue (USER_ERROR)"
+  ]
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Recovery Agent - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1a1a2e; padding: 2rem; }
+        .header { margin-bottom: 2rem; }
+        .header h1 { font-size: 1.8rem; color: #2563eb; }
+        .header p { color: #64748b; margin-top: 0.25rem; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card .label { font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-card .value { font-size: 2rem; font-weight: 700; color: #1e293b; margin-top: 0.5rem; }
+        .stat-card .value.green { color: #16a34a; }
+        .stat-card .value.blue { color: #2563eb; }
+        .stat-card .value.orange { color: #ea580c; }
+        .info { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .info h2 { margin-bottom: 1rem; }
+        .info p { color: #475569; line-height: 1.6; }
+        .info code { background: #f1f5f9; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Payment Recovery Agent</h1>
+        <p>Root-cause diagnosis and automated recovery for failed payments</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="label">Total Events</div>
+            <div class="value blue" th:text="${totalEvents}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Recovered</div>
+            <div class="value green" th:text="${recoveredCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Recovery Rate</div>
+            <div class="value green" th:text="${#numbers.formatDecimal(metrics.overallRecoveryRate() * 100, 1, 1) + '%'}">0%</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Manual Review</div>
+            <div class="value orange" th:text="${metrics.exceptionCount()}">0</div>
+        </div>
+    </div>
+
+    <div class="info">
+        <h2>API Endpoints</h2>
+        <p>The React dashboard connects to these endpoints:</p>
+        <p style="margin-top: 1rem;">
+            <code>GET /api/events</code> - List all payment failure events<br>
+            <code>GET /api/events/{id}</code> - Event detail with action log<br>
+            <code>POST /api/events</code> - Ingest new failure event<br>
+            <code>POST /api/events/{id}/classify</code> - Classify a single event<br>
+            <code>POST /api/events/classify-all</code> - Classify all events<br>
+            <code>POST /api/events/{id}/retry-outcome</code> - Record retry outcome<br>
+            <code>GET /api/metrics</code> - Recovery metrics
+        </p>
+    </div>
+</body>
+</html>
